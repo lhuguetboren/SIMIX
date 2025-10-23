@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ficha Didáctica: MBR (Interactiva, jQuery)</title>
+
+  <!-- jQuery and jQuery UI from CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.13.3/jquery-ui.min.js" 
+integrity="sha512-Ww1y9OuQ2kehgVWSD/3nhgfrb424O3802QYP/A5gPXoM4+rRjiKrjHdGxQKrMGQykmsJ/86oGdHszfcVgUr4hA==" 
+crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <style>
+    :root{
+      --bg: #ffffff;
+      --fg: #111111;
+      --muted: #555555;
+      --accent: #000000;
+      --border: #222222;
+    }
+    html, body { background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; line-height: 1.5; }
+    .container { max-width: 980px; margin: 24px auto; padding: 0 16px; }
+    h1 { font-size: 1.8rem; margin: 0 0 8px; }
+    h2 { font-size: 1.25rem; margin-top: 28px; }
+    .muted { color: var(--muted); }
+    .card { border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin: 16px 0; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 20px; }
+    button, .btn {
+      border: 1px solid var(--border); background: #fff; color: var(--fg);
+      padding: 8px 12px; border-radius: 8px; cursor: pointer;
+    }
+    button:hover, .btn:hover { background: #f4f4f4; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+    th { background: #eaeaea; }
+    .steps { list-style: none; padding: 0; margin: 0; }
+    .steps li { border: 1px dashed var(--border); border-radius: 8px; padding: 10px; margin: 8px 0; background: #fafafa; cursor: move; }
+    .result { margin-top: 8px; font-weight: 600; }
+    .ok { color: #0a7a0a; }
+    .bad { color: #a10d0d; }
+    .two-col { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 860px){ .two-col { grid-template-columns: 1fr 1fr; } }
+
+    .hidden { display: none; }
+    .answers { background: #f6f6f6; padding: 10px; border: 1px dashed var(--border); border-radius: 8px; }
+
+    /* Print styles (black & white friendly) */
+    @media print {
+      .toolbar, .toggle-answers, .check-btn { display: none !important; }
+      body { color: #000; }
+      a { color: #000; text-decoration: none; }
+      .card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🧩 FICHA DIDÁCTICA: EL MASTER BOOT RECORD (MBR)</h1>
+
+    </header>
+
+    <section class="card">
+      <h2>💾 ¿Qué es el MBR?</h2>
+      <p>
+        El <strong>MBR (Master Boot Record)</strong> es el <strong>primer sector del disco</strong> (512 bytes) y contiene la información necesaria para
+        <strong>iniciar el sistema operativo</strong>. Sin él, el equipo no sabría desde dónde arrancar.
+      </p>
+      <img src="mbr04.png" alt="Diagrama del MBR en el disco" style="max-width:100%;height:auto;">
+    </section>
+
+    <section class="card">
+      <h2>⚙️ Estructura del MBR</h2>
+      <table aria-label="Estructura del MBR">
+        <thead><tr><th>Parte</th><th>Tamaño</th><th>Función</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Código de arranque</strong></td><td>446 bytes</td><td>Pequeño programa que busca la partición activa y pasa el control.</td></tr>
+          <tr><td><strong>Tabla de particiones</strong></td><td>64 bytes</td><td>Contiene información de hasta 4 particiones primarias.</td></tr>
+          <tr><td><strong>Firma (55AA)</strong></td><td>2 bytes</td><td>Marca que el sector es un MBR válido.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>🚀 Proceso de arranque con MBR</h2>
+      <ol>
+        <li>BIOS/UEFI busca un dispositivo de arranque.</li>
+        <li>Carga el MBR (512 bytes) en memoria.</li>
+        <li>El código del MBR examina la tabla de particiones y localiza la partición activa.</li>
+        <li>Transfiere el control al sector de arranque de esa partición.</li>
+        <li>El sistema operativo comienza a cargarse.</li>
+      </ol>
+    </section>
+
+    <section class="card two-col">
+      <div>
+        <h2>⚠️ Errores comunes</h2>
+        <table aria-label="Errores frecuentes">
+          <thead><tr><th>Mensaje</th><th>Significado</th></tr></thead>
+          <tbody>
+            <tr><td>Missing operating system</td><td>No encuentra partición activa o válida.</td></tr>
+            <tr><td>No bootable device</td><td>No hay MBR o el disco no es arrancable.</td></tr>
+            <tr><td>Error loading operating system</td><td>Existe MBR, pero está dañado.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h2>🧰 Vocabulario clave</h2>
+        <table aria-label="Vocabulario">
+          <thead><tr><th>Término</th><th>Significado</th></tr></thead>
+          <tbody>
+            <tr><td>BIOS / UEFI</td><td>Inicializa el hardware y busca un disco de arranque.</td></tr>
+            <tr><td>Sector</td><td>Unidad mínima del disco (512 bytes).</td></tr>
+            <tr><td>Partición</td><td>División lógica de un disco físico.</td></tr>
+            <tr><td>Boot sector</td><td>Primer sector de una partición con su código de arranque.</td></tr>
+            <tr><td>MBR</td><td>Sector 0 del disco con código de arranque, tabla y firma.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="actividades" style="display: none;">
+      <h2>🧠 Actividades</h2>
+
+      <div class="card">
+        <h3>1) Completa las frases</h3>
+        <p>
+          a) El MBR ocupa <input id="a1" class="blanks" size="6" aria-label="a1"> bytes.<br>
+          b) La parte final contiene la <input id="a2" class="blanks" size="6" aria-label="a2"> (valor 55AA).<br>
+          c) El código de arranque del MBR busca la <input id="a3" class="blanks" size="10" aria-label="a3"> activa.
+        </p>
+        <button class="check-btn" data-target="fill">Comprobar</button>
+        <div class="result" id="fill-result"></div>
+
+        <div class="answers hidden">
+          <strong>Soluciones:</strong><br>
+          a) 512 &nbsp; b) firma &nbsp; c) partición
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>2) Ordena los pasos del arranque</h3>
+        <p class="muted">Arrastra para ordenar de 1 (primero) a 5 (último).</p>
+        <ol id="sortable" class="steps">
+          <li data-key="2">El BIOS carga el MBR en memoria.</li>
+          <li data-key="4">El MBR transfiere el control a la partición activa.</li>
+          <li data-key="5">El sistema operativo se inicia.</li>
+          <li data-key="1">El BIOS busca un dispositivo de arranque.</li>
+          <li data-key="3">El código del MBR analiza la tabla de particiones.</li>
+        </ol>
+        <button class="check-btn" data-target="order">Comprobar</button>
+        <div class="result" id="order-result"></div>
+
+        <div class="answers hidden">
+          Orden correcto: (1) BIOS busca → (2) Carga MBR → (3) MBR analiza tabla → (4) Transfiere control → (5) SO inicia
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>3) Pregunta desafío</h3>
+        <p>¿Qué comando de Windows repara el MBR desde consola de recuperación?</p>
+        <input id="challenge" size="24" aria-label="challenge">
+        <button class="check-btn" data-target="challenge">Comprobar</button>
+        <div class="result" id="challenge-result"></div>
+
+        <div class="answers hidden">
+          Respuesta sugerida: <code>bootrec /fixmbr</code> (y opcionalmente <code>bootrec /fixboot</code>).
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="display: none;">
+      <h2>✅ Resumen final</h2>
+      <ul>
+        <li>El MBR se ubica en el <strong>sector 0</strong> del disco.</li>
+        <li>Contiene <strong>código de arranque</strong>, <strong>tabla de particiones</strong> y <strong>firma (55AA)</strong>.</li>
+        <li>Es leído por el <strong>BIOS/UEFI</strong> para iniciar el sistema operativo.</li>
+        <li>Si se daña, el sistema <strong>no arranca</strong>.</li>
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    // Accordions and interactions
+    $(function(){
+      // Sortable list for ordering activity
+      $("#sortable").sortable();
+      $("#sortable").disableSelection();
+
+      // Expand / Collapse
+      $("#expand-all").on("click", function(){
+        $(".card > *:not(h2)").slideDown(180);
+      });
+      $("#collapse-all").on("click", function(){
+        $(".card > *:not(h2)").not(".toolbar").slideUp(180);
+        $(".card h2").next().slideDown(0);
+      });
+
+      // Toggle answers
+      let answersShown = false;
+      $("#toggle-answers").on("click", function(){
+        answersShown = !answersShown;
+        $(".answers")[answersShown ? "slideDown" : "slideUp"](150);
+        $(this).text(answersShown ? "Ocultar soluciones" : "Mostrar soluciones");
+      });
+
+      // Print
+      $("#print").on("click", function(){ window.print(); });
+
+      // Checkers
+      function normalize(s){ return (s || "").toString().trim().toLowerCase(); }
+      $("button.check-btn").on("click", function(){
+        const target = $(this).data("target");
+        if(target === "fill"){
+          const a1 = normalize($("#a1").val());
+          const a2 = normalize($("#a2").val());
+          const a3 = normalize($("#a3").val());
+          let ok1 = (a1 === "512");
+          let ok2 = (a2 === "firma" || a2 === "signature");
+          let ok3 = (a3 === "particion" || a3 === "partición");
+          const score = [ok1, ok2, ok3].filter(Boolean).length;
+          $("#fill-result").html(score === 3 ? "✔️ ¡Perfecto!" : `Has acertado ${score}/3`).toggleClass("ok", score===3).toggleClass("bad", score!==3);
+        }
+        if(target === "order"){
+          const order = $("#sortable li").map(function(){ return $(this).data("key"); }).get();
+          const correct = ["1","2","3","4","5"];
+          const isOk = order.join(",") === correct.join(",");
+          $("#order-result").text(isOk ? "✔️ Orden correcto" : "Aún no. Revisa el orden.").toggleClass("ok", isOk).toggleClass("bad", !isOk);
+        }
+        if(target === "challenge"){
+          const ans = normalize($("#challenge").val());
+          const ok = ans.startsWith("bootrec") && (ans.includes("/fixmbr") || ans.includes("fix mbr"));
+          $("#challenge-result").text(ok ? "✔️ Correcto" : "Pista: empieza por 'bootrec'...").toggleClass("ok", ok).toggleClass("bad", !ok);
+        }
+      });
+
+      // Collapse on h2 click
+      $(".card h2").css("cursor","pointer").attr("title","Haz clic para contraer/expandir")
+        .on("click", function(){
+          $(this).parent().children(":not(h2)").slideToggle(150);
+        });
+    });
+  </script>
+</body>
+</html>
